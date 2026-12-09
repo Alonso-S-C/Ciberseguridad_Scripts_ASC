@@ -1,0 +1,58 @@
+body {
+    background-color: #111;
+    color: white;
+    font-family: Arial, sans-serif;
+}
+
+.ventana {
+    width: 500px;
+    margin: 60px auto;
+    padding: 30px;
+    border: 2px solid white;
+    text-align: center;
+}
+
+.fila {
+    margin: 25px 0;
+}
+
+input[type="text"] {
+    width: 250px;
+    padding: 10px;
+    background: #111;
+    color: white;
+    border: 1px solid white;
+}
+
+button, .boton {
+    display: block;
+    width: 200px;
+    margin: 15px auto;
+    padding: 10px;
+    background: #111;
+    color: white;
+    border: 1px solid white;
+    border-radius: 8px;
+    cursor: pointer;
+    text-decoration: none;
+    font-size: 14px;
+}
+
+.fila button {
+    display: inline-block;
+    width: auto;
+    margin: 0 0 0 10px;
+}
+
+button:hover, .boton:hover {
+    background: #333;
+}
+
+.mensaje {
+    margin-top: 25px;
+    font-size: 20px;
+    font-weight: bold;
+}
+
+.ok { color: #4caf50; }
+.error { color: #ff5252; }

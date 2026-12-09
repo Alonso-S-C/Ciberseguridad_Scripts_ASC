@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+    <title>Firma de documentos</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+
+</head>
+
+<body>
+
+    <div class="contenedor">
+
+        <h1>Firma de documentos</h1>
+
+        <p class="subtitulo">
+            Sistema de firma y verificación digital
+        </p>
+
+
+        <form method="POST" enctype="multipart/form-data">
+
+            <div class="archivo">
+
+                <p>Selecciona un documento</p>
+
+                <input
+                    type="file"
+                    name="archivo"
+                    id="archivo"
+                >
+
+                <label for="archivo" class="boton-archivo">
+                    Seleccionar archivo
+                </label>
+
+            </div>
+
+
+            <p class="texto-o">O escribe el nombre del archivo</p>
+
+            <input
+                type="text"
+                name="nombre_archivo"
+                class="entrada"
+                placeholder="Ejemplo: imagen.png"
+            >
+
+
+            <div class="botones">
+
+                <button
+                    type="submit"
+                    name="accion"
+                    value="firmar"
+                    class="boton firmar"
+                >
+                    Firmar documento
+                </button>
+
+
+                <button
+                    type="submit"
+                    name="accion"
+                    value="verificar"
+                    class="boton verificar"
+                >
+                    Verificar documento
+                </button>
+
+            </div>
+
+        </form>
+
+
+        {% if mensaje %}
+
+            <div class="mensaje">
+
+                {{ mensaje }}
+
+            </div>
+
+        {% endif %}
+
+
+        <a href="/salir">
+
+            <button class="boton salir">
+                Salir
+            </button>
+
+        </a>
+
+    </div>
+
+</body>
+
+</html>

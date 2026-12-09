@@ -1,0 +1,63 @@
+body {
+    background: #222;
+    font-family: Arial;
+    text-align: center;
+    padding-top: 70px;
+}
+
+.contenedor {
+    background: white;
+    width: 550px;
+    margin: auto;
+    padding: 30px;
+    border-radius: 10px;
+}
+
+h1 {
+    color: #222;
+}
+
+.archivo {
+    border: 2px dashed #1976d2;
+    padding: 20px;
+    margin: 20px;
+}
+
+input[type="file"] {
+    display: none;
+}
+
+.boton-archivo,
+.boton {
+    padding: 10px 18px;
+    border: 0;
+    border-radius: 5px;
+    color: white;
+    cursor: pointer;
+}
+
+.boton-archivo,
+.firmar {
+    background: #1976d2;
+}
+
+.verificar {
+    background: #2e7d32;
+}
+
+.salir {
+    background: #d32f2f;
+    margin-top: 20px;
+}
+
+.entrada {
+    padding: 10px;
+    width: 70%;
+}
+
+.mensaje {
+    margin: 20px;
+    padding: 12px;
+    background: #e3f2fd;
+    color: #1565c0;
+}

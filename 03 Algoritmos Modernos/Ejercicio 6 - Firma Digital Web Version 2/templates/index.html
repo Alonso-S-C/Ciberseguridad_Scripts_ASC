@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Firma de documentos</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+    <div class="ventana">
+        <h2>Firma y verificación de documentos</h2>
+
+        <form method="POST" enctype="multipart/form-data">
+            <div class="fila">
+                <!-- Cuadro de texto con el nombre del archivo -->
+                <input type="text" id="nombre" placeholder="File..." value="{{ nombre }}" readonly>
+
+                <!-- El input real está oculto; el botón lo abre -->
+                <input type="file" id="archivo" name="archivo" hidden>
+                <button type="button" onclick="document.getElementById('archivo').click()">Seleccionar</button>
+            </div>
+
+            <div class="botones">
+                <button type="submit" formaction="/firmar">Firmar documento</button>
+                <button type="submit" formaction="/verificar">Verificar documento</button>
+                <a class="boton" href="/salir">Salir</a>
+            </div>
+        </form>
+
+        <p class="mensaje {{ clase }}">{{ mensaje }}</p>
+    </div>
+
+    <script>
+        // Muestra el nombre del archivo elegido en el cuadro de texto
+        document.getElementById("archivo").addEventListener("change", function () {
+            if (this.files.length > 0) {
+                document.getElementById("nombre").value = this.files[0].name;
+            }
+        });
+    </script>
+</body>
+</html>
