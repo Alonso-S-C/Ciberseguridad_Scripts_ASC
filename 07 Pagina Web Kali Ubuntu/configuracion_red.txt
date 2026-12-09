@@ -1,0 +1,127 @@
+===========================================================
+ CONFIGURACION DE RED - Practica Kali + Ubuntu (cable directo)
+===========================================================
+
+RESUMEN DE IPs
+---------------------------------------------
+  Ubuntu (servidor):   192.168.10.200
+  Kali   (atacante):   192.168.10.150
+  Mascara:             255.255.255.0  (/24)
+  Puerta de enlace:    NINGUNA (es cable directo, no hay router)
+
+REGLAS para que se conecten:
+  - Mismos tres primeros numeros: 192.168.10 en las dos.
+  - Ultimo numero distinto: .200 (Ubuntu) y .150 (Kali).
+  - Misma mascara /24.
+  - Sin gateway (enlace directo).
+
+Credenciales de la pagina web:
+  Usuario: admin    Contrasena: admin123
+
+
+===========================================================
+ VIRTUALBOX  (configurar en LAS DOS maquinas, apagadas)
+===========================================================
+  Adaptador 1:
+    - Conectado a:   Adaptador puente
+    - Nombre:        tu tarjeta ETHERNET (la del cable), NO la WiFi
+    - Modo promiscuo: Permitir todo   (pestana Avanzadas)
+    - Cable conectado: marcado
+  Adaptador 2: deshabilitado (no se usa en la actividad)
+
+
+===========================================================
+ UBUNTU  (servidor)  -  IP 192.168.10.200
+===========================================================
+
+1) Configurar la IP fija (netplan):
+   sudo nano /etc/netplan/00-installer-config.yaml
+
+   Dejar EXACTAMENTE asi (solo espacios, NADA de tabs):
+
+   network:
+     version: 2
+     ethernets:
+       enp0s3:
+         dhcp4: false
+         addresses:
+           - 192.168.10.200/24
+
+2) Aplicar y verificar:
+   sudo netplan apply
+   ip a                 -> enp0s3 debe mostrar 192.168.10.200
+
+3) Ejecutar la aplicacion:
+   cd ~/actividad
+   sudo ./venv/bin/python app.py
+   (debe salir:  Running on http://0.0.0.0:80)
+
+4) Abrir el panel desde el navegador:
+   http://192.168.10.200/login   ->  admin / admin123
+   Luego ir a  /panel  para ver el monitoreo en vivo.
+
+
+===========================================================
+ KALI  (atacante)  -  IP 192.168.10.150
+===========================================================
+
+1) Poner la IP fija (con NetworkManager / nmcli):
+   sudo nmcli con add type ethernet ifname eth0 con-name actividad ipv4.method manual ipv4.addresses 192.168.10.150/24
+   sudo nmcli con up actividad
+   ip a                 -> eth0 debe mostrar 192.168.10.150
+
+   Si eth0 aparece como "unmanaged":
+   sudo nmcli dev set eth0 managed yes
+   sudo systemctl restart NetworkManager
+   (y asegurarse de que /etc/network/interfaces NO tenga un bloque de eth0)
+
+2) Comprobar la conexion con Ubuntu:
+   ping 192.168.10.200      -> debe responder
+
+
+===========================================================
+ GUION DE EXPLORACION / ATAQUE DESDE KALI
+===========================================================
+  # 1. Comprobar enlace
+  ping 192.168.10.200
+
+  # 2. Descubrir equipos en la red
+  sudo nmap -sn 192.168.10.0/24
+
+  # 3. Escanear puertos (debe salir el 80 abierto / Werkzeug)
+  sudo nmap -sV -p- 192.168.10.200
+
+  # 4. Explorar el sitio y las pistas
+  curl -i http://192.168.10.200/
+  curl -i http://192.168.10.200/pistas
+
+  # 5. Generar intentos FALLIDOS (contrasena mala -> 401)
+  for i in $(seq 1 5); do curl -s -o /dev/null -d "u=admin&p=mala$i" http://192.168.10.200/login; done
+
+  # 6. Generar intento FALLIDO (ruta inexistente -> 404)
+  curl -s -o /dev/null http://192.168.10.200/secreto
+
+  # 7. Intento EXITOSO (login correcto -> 302)
+  curl -i -d "u=admin&p=admin123" http://192.168.10.200/login
+
+
+===========================================================
+ PROBLEMAS COMUNES
+===========================================================
+  - "Address already in use" (puerto 80 ocupado):
+      sudo systemctl stop apache2 && sudo systemctl disable apache2
+      sudo fuser -k 80/tcp
+      (luego vuelve a correr la app)
+
+  - No hay ping entre las dos:
+      * Revisar que LAS DOS esten en Adaptador puente -> Ethernet (no WiFi).
+      * Revisar que el cable este bien conectado en ambas laptops.
+      * ip a: confirmar .200 en Ubuntu y .150 en Kali.
+
+  - Necesitas internet en Ubuntu (para instalar algo):
+      Pon el Adaptador 2 en modo NAT temporalmente, instala, y vuelve a quitarlo.
+      (El NAT saca internet de la laptop host; la laptop debe tener WiFi.)
+
+  - La IP que aparece en el panel no es la que esperabas:
+      El panel muestra la IP REAL de quien se conecta. Verifica con 'ip a'
+      en Kali cual tiene de verdad; esa es la que aparecera.
